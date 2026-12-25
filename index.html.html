@@ -1,0 +1,975 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>رحلة في خيمة الاجتماع</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Readex+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: full-screen 3D night camp. Header top, glass info card on the side (bottom sheet on phones), dock with sections + journey controls at the bottom. Deliberately single dark look. */
+:root{
+  --bg:#0c0e1b;
+  --panel:rgba(20,18,33,.80);
+  --panel-solid:#171526;
+  --line:rgba(226,176,74,.30);
+  --gold:#e2b04a;
+  --gold-soft:#f5d88a;
+  --ember:#e0703a;
+  --violet:#8d78dc;
+  --ink:#f3ebd9;
+  --muted:#b4adc2;
+  --display:'Aref Ruqaa','Amiri','Noto Naskh Arabic',serif;
+  --body:'Readex Pro','Segoe UI','Noto Sans Arabic',Tahoma,sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);overflow:hidden;font-size:14px;line-height:1.6}
+#app{position:relative;height:100%;width:100%;overflow:hidden;direction:rtl;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+#cv:active{cursor:grabbing}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold-soft);outline-offset:2px}
+
+/* header */
+.top{position:absolute;top:12px;right:max(16px,env(safe-area-inset-right,0px));left:max(16px,env(safe-area-inset-left,0px));
+  display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;pointer-events:none;z-index:5}
+.top>*{pointer-events:auto}
+.brand{min-width:0}
+.brand h1{font-family:var(--display);font-weight:700;font-size:clamp(26px,5vw,40px);line-height:1.15;margin:0;color:var(--gold-soft);text-wrap:balance;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+.brand .lesson{font-size:12px;color:var(--muted);letter-spacing:.02em;margin-top:2px}
+.hint{font-size:12px;color:var(--ink);opacity:.85;margin-top:6px;max-width:44ch;text-shadow:0 1px 8px #000}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.tbtn{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:12.5px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background .2s,border-color .2s}
+.tbtn:hover{border-color:var(--gold)}
+.tbtn[aria-pressed="true"]{background:rgba(226,176,74,.22);border-color:var(--gold)}
+
+/* pins */
+#wm{position:absolute;inset:0;z-index:4;pointer-events:none;user-select:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='220'%3E%3Ctext x='180' y='110' text-anchor='middle' transform='rotate(-24 180 110)' font-family='Readex Pro,Segoe UI,Arial,sans-serif' font-size='21' font-weight='500' letter-spacing='1' fill='white' fill-opacity='.17' stroke='black' stroke-opacity='.10' stroke-width='.6'%3EMiss Sally Samy Nassif%3C/text%3E%3C/svg%3E");background-repeat:repeat;background-size:360px 220px}
+#pins{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.pin{position:absolute;left:0;top:0;pointer-events:auto;border:0;background:none;padding:10px;will-change:transform}
+.pin i{display:block;width:14px;height:14px;border-radius:50%;background:var(--gold);border:2px solid #1a1226;box-shadow:0 0 0 0 rgba(226,176,74,.7);animation:pulse 2.2s infinite}
+.pin.on i,.pin:hover i{background:#fff;transform:scale(1.35)}
+.seclabel{position:absolute;left:0;top:0;pointer-events:auto;border:1px solid var(--line);background:rgba(20,18,33,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  font-family:var(--display);font-size:17px;color:var(--gold-soft);padding:3px 14px 5px;border-radius:999px;white-space:nowrap;will-change:transform}
+.seclabel.on,.seclabel:hover{background:var(--gold);color:#1a1226;border-color:var(--gold)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(226,176,74,.65)}70%{box-shadow:0 0 0 12px rgba(226,176,74,0)}100%{box-shadow:0 0 0 0 rgba(226,176,74,0)}}
+
+/* tooltip */
+#tip{position:fixed;z-index:20;pointer-events:none;max-width:min(310px,calc(100vw - 24px));background:var(--panel-solid);border:1px solid var(--gold);border-radius:12px;padding:12px 14px;box-shadow:0 12px 40px rgba(0,0,0,.6);direction:rtl;opacity:0;transition:opacity .12s}
+#tip.show{opacity:1}
+#tip .t{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:20px;color:var(--gold-soft);line-height:1.2}
+#tip .t svg{width:26px;height:26px;flex:none}
+#tip dl{margin:8px 0 0;display:grid;gap:6px}
+#tip dt{font-size:11px;color:var(--gold);font-weight:500}
+#tip dd{margin:0;font-size:12.5px;line-height:1.55}
+
+/* info card */
+.card{position:fixed;z-index:6;left:max(16px,env(safe-area-inset-left,0px));top:104px;width:min(284px,calc(100vw - 32px));
+  max-height:calc(100% - 104px - 92px - env(safe-area-inset-bottom,0px));overflow:auto;
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 13px 11px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.card .fold{position:absolute;left:104px;top:8px;height:24px;border-radius:999px;border:1px solid var(--line);background:transparent;padding:0 10px;font-size:11.5px}
+.card .fold:hover{border-color:var(--gold)}
+.card.min .row,.card.min .intro p,.card.min .goals,.card.min .go{display:none}
+.card.min h2{margin-bottom:0}
+.card .say{position:absolute;left:40px;top:8px;height:24px;border-radius:999px;border:1px solid var(--line);background:rgba(226,176,74,.14);padding:0 10px;font-size:11.5px}
+.card .say:hover{background:var(--gold);color:#1b1326}
+.card .close{position:absolute;left:8px;top:8px;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:transparent;line-height:1;font-size:16px}
+.card .sec{font-size:11px;color:var(--gold);font-weight:500;position:absolute;right:13px;top:10px;max-width:130px;white-space:nowrap}
+.card h2{font-family:var(--display);font-weight:700;font-size:21px;line-height:1.2;margin:0 0 6px;color:var(--gold-soft);display:flex;gap:9px;align-items:center;text-wrap:balance;padding-left:0;margin-top:26px}
+.ico{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(226,176,74,.14);border:1px solid var(--line);color:var(--gold-soft)}
+.ico svg{width:21px;height:21px}
+.row{margin-top:7px}
+.row .lab{font-size:11px;color:var(--gold);font-weight:500;margin-bottom:2px}
+.row .val{font-size:12.5px;line-height:1.6}
+.row.sym{background:rgba(141,120,220,.14);border:1px solid rgba(141,120,220,.38);border-radius:10px;padding:7px 10px}
+.row.sym .lab{color:#c3b6f5}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:999px;padding:3px 10px;font-size:12px}
+.chip:hover{border-color:var(--gold);background:rgba(226,176,74,.16)}
+.intro p{margin:0 0 7px;font-size:12.5px;line-height:1.7}
+.goals{margin:6px 0 10px;padding:0 16px 0 0;font-size:12px;color:var(--muted);line-height:1.6}
+.go{width:100%;background:var(--gold);color:#1b1326;border:0;border-radius:12px;padding:8px 12px;font-weight:600;font-size:13.5px}
+.go:hover{background:var(--gold-soft)}
+
+/* dock */
+.dock{position:absolute;z-index:6;bottom:max(12px,env(safe-area-inset-bottom,0px));left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;justify-content:center;gap:10px;flex-wrap:wrap;pointer-events:none}
+.dock>*{pointer-events:auto}
+.group{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.seg{border:0;background:transparent;border-radius:999px;padding:8px 14px;font-size:13px;white-space:nowrap}
+.seg:hover{background:rgba(226,176,74,.14)}
+.seg.on{background:var(--gold);color:#1b1326;font-weight:600}
+.prog{font-size:12px;color:var(--muted);padding:0 6px;min-width:84px;text-align:center;font-variant-numeric:tabular-nums}
+.step{border:1px solid var(--line);background:rgba(226,176,74,.12);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:500}
+.step:hover:not(:disabled){background:var(--gold);color:#1b1326}
+.step:disabled{opacity:.35;cursor:default}
+
+#fail{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;z-index:9;background:var(--bg)}
+
+@media (max-width:760px){
+  .hint{display:none}
+  .card{top:auto;right:max(16px,env(safe-area-inset-right,0px));left:max(16px,env(safe-area-inset-left,0px));width:auto;
+    bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 112px);max-height:26%;padding:10px 12px 9px}
+  .card h2{font-size:19px}
+  .row .val{font-size:12px;line-height:1.55}
+  .dock{gap:6px}
+  .seg{padding:7px 10px;font-size:12px}
+  .step{padding:7px 12px}
+  .seclabel{font-size:14px;padding:2px 10px 4px}
+}
+@media (prefers-reduced-motion:reduce){.pin i{animation:none}}
+</style>
+
+<div id="app" lang="ar" dir="rtl">
+  <canvas id="cv" tabindex="0" aria-label="مجسم ثلاثي الأبعاد لخيمة الاجتماع"></canvas>
+  <div id="pins"></div>
+  <div id="wm" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="brand">
+      <h1>رحلة في خيمة الاجتماع</h1>
+      <div class="lesson">الدرس الثالث · العبادة · خروج ٢٥ – ٣٣</div>
+      <div class="hint">اسحب للدوران في كل اتجاه، مرّر للتقريب، وقف على أي عنصر لتعرف اسمه واستخدامه ورمزه.</div>
+    </div>
+    <div class="tools">
+      <button class="tbtn" id="bCover" aria-pressed="false">إظهار الغطاء</button>
+      <button class="tbtn" id="bVoice" aria-pressed="true">الصوت: يعمل</button>
+      <button class="tbtn" id="bAuto" aria-pressed="true">دوران تلقائي</button>
+      <button class="tbtn" id="bReset">المشهد العام</button>
+    </div>
+  </header>
+
+  <aside class="card" id="card" aria-live="polite"></aside>
+
+  <nav class="dock" aria-label="أقسام الخيمة والرحلة">
+    <div class="group" id="secs">
+      <button class="seg" data-sec="court">الدار الخارجية</button>
+      <button class="seg" data-sec="holy">القدس</button>
+      <button class="seg" data-sec="holies">قدس الأقداس</button>
+    </div>
+    <div class="group">
+      <button class="step" id="bPrev">السابق</button>
+      <span class="prog" id="prog">استكشاف حر</span>
+      <button class="step" id="bNext">ابدأ الرحلة</button>
+    </div>
+  </nav>
+
+  <div id="tip" role="tooltip"></div>
+  <div id="fail"><p>تعذّر تشغيل العرض ثلاثي الأبعاد على هذا الجهاز. جرّب متصفحًا آخر.</p></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const app=$('#app'), cv=$('#cv'), card=$('#card'), tip=$('#tip'), pinsEl=$('#pins');
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- icons ---------- */
+const IC={
+ cross:'<path d="M12 3v18M6.5 9h11"/>',
+ drop:'<path d="M12 3c3.2 4 6 6.8 6 10.3a6 6 0 0 1-12 0C6 9.8 8.8 7 12 3z"/>',
+ light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+ chalice:'<path d="M7 4h10c0 5-2 8-5 8s-5-3-5-8zM12 12v6M8 20h8"/>',
+ prayer:'<path d="M9 21h6M10 21v-4h4v4M12 17c-3-3 3-5 0-8s3-5 0-7"/>',
+ presence:'<rect x="4" y="13" width="16" height="7" rx="1"/><path d="M12 3v6M7 5l2 3M17 5l-2 3"/>',
+ tablets:'<path d="M3.5 21V9a3.5 3.5 0 0 1 7 0v12zM13.5 21V9a3.5 3.5 0 0 1 7 0v12z"/>',
+ bowl:'<path d="M5 10h14c0 5-3 9-7 9s-7-4-7-9zM8 7c1-2 7-2 8 0"/>',
+ rod:'<path d="M12 22V9"/><circle cx="12" cy="6" r="2"/><circle cx="8.5" cy="8" r="1.8"/><circle cx="15.5" cy="8" r="1.8"/>',
+ door:'<path d="M5 21V9a7 7 0 0 1 14 0v12zM12 21V9"/>',
+ fence:'<path d="M4 20V8M9 20V8M14 20V8M19 20V8M3 11h18M3 16h18"/>',
+ cloud:'<path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 11a3.5 3.5 0 0 1-.5 7z"/>',
+ veil:'<path d="M5 3h14M7 3c0 6 2 12-1 18M12 3c0 6 2 12 0 18M17 3c0 6-2 12 1 18"/>'
+};
+const icon=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
+
+/* ---------- content (from the lesson) ---------- */
+const SECS={
+ court:{n:'الدار الخارجية',ic:'fence',num:'القسم الأول',
+  use:'المكان الأول الذي يدخله الشعب. تُقدَّم فيه الذبائح ويغتسل فيه الكهنة.',
+  sym:'بداية الطريق إلى الله: الصليب والمعمودية.',
+  has:['gate','fence','altar','laver'],
+  f:{t:[0,0,2],r:40,th:.55,ph:.9},pin:[7,1.6,12]},
+ holy:{n:'القدس',ic:'light',num:'القسم الثاني',
+  use:'مكان خدمة الكهنة. فيه المنارة الذهبية ومذبح البخور ومائدة خبز الوجوه.',
+  sym:'النور والصلاة والتناول.',
+  has:['lamp','incense','table'],
+  f:{t:[0,1.5,-6],r:4.6,th:.12,ph:1.4},pin:[0,4.2,-3]},
+ holies:{n:'قدس الأقداس',ic:'presence',num:'القسم الثالث',
+  use:'أقدس مكان بالخيمة. فيه تابوت العهد. لا يدخله إلا رئيس الكهنة مرة واحدة في السنة، في عيد الكفارة.',
+  sym:'يوم الجمعة العظيمة الذي مات فيه السيد المسيح لفدائنا.',
+  has:['veil','ark','tablets','manna','rod'],
+  f:{t:[0,1.4,-12.5],r:3.8,th:.25,ph:1.3},pin:[0,4.2,-12.5]}
+};
+const ITEMS={
+ gate:{n:'باب خيمة الاجتماع',s:'court',ic:'door',
+  use:'المدخل الذي يدخل منه الشعب إلى الدار الخارجية.',
+  sym:'المدخل إلى المكان المقدس الذي يلتقي فيه الله بشعبه.',
+  more:'من هنا تبدأ الرحلة: الدار الخارجية، ثم القدس، ثم قدس الأقداس.',
+  f:{t:[0,1.2,17],r:10,th:.55,ph:1.28},pin:[0,3.1,17]},
+ fence:{n:'السور الخارجي',s:'court',ic:'fence',
+  use:'يحيط بالدار الخارجية ويحدد المكان المقدس وسط خيام بني إسرائيل.',
+  sym:'حدود المكان المقدس.',
+  more:'وُضعت الخيمة في وسط خيام الشعب، ليجتمع فيها الله مع شعبه.',
+  f:{t:[-9,1,6],r:16,th:-1.2,ph:1.15},pin:[-9,2.8,7]},
+ altar:{n:'مذبح المحرقة',s:'court',ic:'cross',
+  use:'كان يُقدَّم عليه الذبائح.',
+  sym:'صليب السيد المسيح.',
+  more:'أول ما يقابل الداخل في الدار الخارجية.',
+  f:{t:[0,.9,9],r:8,th:.65,ph:1.1},pin:[0,2.7,9]},
+ laver:{n:'مرحضة النحاس',s:'court',ic:'drop',
+  use:'يغتسل فيها الكهنة.',
+  sym:'المعمودية.',
+  more:'تقع في الدار الخارجية بعد المذبح.',
+  f:{t:[0,.7,4.5],r:6.5,th:-.7,ph:1.1},pin:[0,2.2,4.5]},
+ lamp:{n:'المنارة الذهبية',s:'holy',ic:'light',
+  use:'تنير الخيمة.',
+  sym:'السيد المسيح نور العالم.',
+  more:'توجد في القدس.',
+  f:{t:[-1.5,1,-5],r:3.2,th:.55,ph:1.35},pin:[-1.5,2.7,-5]},
+ table:{n:'مائدة خبز الوجوه',s:'holy',ic:'chalice',
+  use:'يوضع عليها ١٢ رغيفاً.',
+  sym:'التناول.',
+  more:'توجد في القدس.',
+  f:{t:[1.6,1,-5],r:3.2,th:-.55,ph:1.35},pin:[1.6,2.3,-5]},
+ incense:{n:'مذبح البخور',s:'holy',ic:'prayer',
+  use:'يُرفع عليه البخور.',
+  sym:'الصلاة.',
+  more:'يقع في القدس أمام الحجاب.',
+  f:{t:[0,1,-8.7],r:2.9,th:.3,ph:1.3},pin:[0,3.1,-8.7]},
+ veil:{n:'الحجاب',s:'holies',ic:'veil',
+  use:'ستارة جميلة من القماش تفصل بين القدس وقدس الأقداس.',
+  sym:'الفاصل أمام أقدس مكان، لا يعبره إلا رئيس الكهنة مرة واحدة في السنة.',
+  more:'عند الضغط عليه ينفتح الحجاب للدخول إلى قدس الأقداس، وخلفه تابوت العهد.',
+  f:{t:[0,1.7,-10],r:5,th:.2,ph:1.3},pin:[1.9,3.3,-10]},
+ ark:{n:'تابوت العهد',s:'holies',ic:'presence',
+  use:'صندوق من الخشب مطلي بالذهب من الداخل. توضع بداخله لوحا الشريعة وقسط المن وعصا هارون.',
+  sym:'علامة أن الله حاضر وسط شعبه.',
+  more:'في أقدس مكان بالخيمة. اضغط على أي محتوى بداخله لتراه.',
+  has:['tablets','manna','rod'],
+  f:{t:[0,.9,-12.5],r:3.5,th:.3,ph:1.25},pin:[0,1.45,-12.5]},
+ tablets:{n:'لوحا الشريعة',s:'holies',ic:'tablets',
+  use:'الوصايا العشر، وُضعا داخل التابوت.',
+  sym:'أقنوم الكلمة، السيد المسيح.',
+  more:'داخل تابوت العهد. يخرج إلى أعلى ليظهر لك ثم يعود إلى مكانه.',
+  f:{t:[-.4,2,-12.5],r:3.4,th:.3,ph:1.3},pin:[-.4,.9,-12.5]},
+ manna:{n:'قسط المن',s:'holies',ic:'bowl',
+  use:'تذكرة بإشباع الله لشعبه في البرية من المن.',
+  sym:'التناول.',
+  more:'داخل تابوت العهد. يخرج إلى أعلى ليظهر لك ثم يعود إلى مكانه.',
+  f:{t:[0,2,-12.5],r:3.4,th:.3,ph:1.3},pin:[0,.9,-12.5]},
+ rod:{n:'عصا هارون',s:'holies',ic:'rod',
+  use:'العصا التي أزهرت، وُضعت داخل التابوت.',
+  sym:'السيد المسيح الذي أخذ جسداً من العذراء مريم.',
+  more:'داخل تابوت العهد. يخرج إلى أعلى ليظهر لك ثم يعود إلى مكانه.',
+  f:{t:[.4,2,-12.5],r:3.4,th:.3,ph:1.3},pin:[.4,.9,-12.5]},
+ cloud:{n:'السحابة المجيدة',s:'sky',ic:'cloud',
+  use:'غطت الخيمة. كلما تحركت السحابة فك الشعب الخيمة وتبعها، أربعين عاماً حتى وصلوا إلى أرض كنعان.',
+  sym:'علامة أن الله يسكن بينهم. صارت خيمة الاجتماع صورة للسماء على الأرض، ورمزاً لكنيسة العهد الجديد.',
+  more:'بعد سنة كاملة اكتمل بناء الخيمة، فظهرت السحابة فجأة من السماء.',
+  f:{t:[0,7,-6],r:24,th:.8,ph:1.3},pin:[0,10.3,-6]}
+};
+const TOUR=['gate','altar','laver','lamp','table','incense','veil','ark','tablets','manna','rod','cloud'];
+const SECNAME={court:'الدار الخارجية',holy:'القدس',holies:'قدس الأقداس',sky:'فوق الخيمة'};
+
+/* ---------- three.js scene ---------- */
+let renderer;
+try{
+  renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:false});
+}catch(e){ $('#fail').style.display='grid'; return; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.15;
+
+const scene=new THREE.Scene();
+scene.fog=new THREE.Fog(0x1a1630,70,190);
+const camera=new THREE.PerspectiveCamera(48,1,.1,500);
+
+/* sky */
+(function(){
+  const g=new THREE.SphereGeometry(300,32,16);
+  const m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,
+    uniforms:{top:{value:new THREE.Color(0x070a1f)},mid:{value:new THREE.Color(0x1b1a42)},hor:{value:new THREE.Color(0x6a3f4a)}},
+    vertexShader:'varying float h;void main(){h=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'uniform vec3 top;uniform vec3 mid;uniform vec3 hor;varying float h;void main(){float t=clamp(h,0.,1.);vec3 c=mix(hor,mid,smoothstep(0.,.25,t));c=mix(c,top,smoothstep(.2,.9,t));gl_FragColor=vec4(c,1.);}'});
+  scene.add(new THREE.Mesh(g,m));
+  const n=700,p=new Float32Array(n*3);
+  for(let i=0;i<n;i++){const u=Math.random()*Math.PI*2,v=Math.acos(Math.random()*.92+.08),r=280;
+    p[i*3]=r*Math.sin(v)*Math.cos(u);p[i*3+1]=r*Math.cos(v);p[i*3+2]=r*Math.sin(v)*Math.sin(u);}
+  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(p,3));
+  scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xfff2d0,size:1.6,sizeAttenuation:false,fog:false})));
+})();
+
+/* lights */
+scene.add(new THREE.HemisphereLight(0x8c93d8,0x3a2c28,.75));
+const moon=new THREE.DirectionalLight(0xb8c4ff,.9);
+moon.position.set(-25,38,30);moon.castShadow=true;
+moon.shadow.mapSize.set(2048,2048);
+Object.assign(moon.shadow.camera,{left:-34,right:34,top:34,bottom:-34,near:1,far:120});
+moon.shadow.bias=-.0005;
+scene.add(moon);
+const flick=[];
+function plight(c,i,d,x,y,z){const l=new THREE.PointLight(c,i,d,1.6);l.position.set(x,y,z);scene.add(l);return l;}
+const lHoly=plight(0xffc477,1.5,12,0,2.4,-5);
+const lHolies=plight(0xfff0d8,.7,9,0,3,-11.2);
+const lAltar=plight(0xff7a30,2.2,10,0,2.2,9);
+flick.push({l:lHoly,b:1.5},{l:lAltar,b:2.2});
+
+/* helpers */
+const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.1},o||{}));
+const gold=()=>M(0xdcaa3e,{metalness:.55,roughness:.35,emissive:0x3a2600,emissiveIntensity:1});
+const bronze=()=>M(0xb4693a,{metalness:.5,roughness:.45,emissive:0x2a1204,emissiveIntensity:1});
+function add(g,geo,mat,x,y,z,o){
+  const m=new THREE.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);
+  o=o||{};
+  if(o.rx)m.rotation.x=o.rx;if(o.ry)m.rotation.y=o.ry;if(o.rz)m.rotation.z=o.rz;
+  m.castShadow=o.cast!==false;m.receiveShadow=o.recv!==false;g.add(m);return m;
+}
+const B=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+const C=(rt,rb,h,s)=>new THREE.CylinderGeometry(rt,rb,h,s||20);
+const S=(r)=>new THREE.SphereGeometry(r,16,12);
+
+const items={};   // key -> {group, meshes}
+const pick=[];
+function reg(key,g){
+  g.userData.key=key;scene.add(g);
+  const meshes=[];
+  g.traverse(m=>{if(m.isMesh){m.userData.key=key;meshes.push(m);pick.push(m);}});
+  items[key]={group:g,meshes};
+}
+
+/* ground & camp */
+(function(){
+  const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+  x.fillStyle='#5a4a3c';x.fillRect(0,0,256,256);
+  for(let i=0;i<5000;i++){const v=40+Math.random()*50|0;x.fillStyle=`rgba(${v+60},${v+40},${v+20},.35)`;x.fillRect(Math.random()*256,Math.random()*256,2,2);}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(30,30);t.encoding=THREE.sRGBEncoding;
+  const g=new THREE.Mesh(new THREE.CircleGeometry(180,64),new THREE.MeshStandardMaterial({map:t,roughness:1}));
+  g.rotation.x=-Math.PI/2;g.receiveShadow=true;scene.add(g);
+  const cols=[0x6b5a46,0x7a6650,0x5c4d3d,0x806a52];
+  const N=26;
+  for(let i=0;i<N;i++){
+    const a=i/N*Math.PI*2+Math.random()*.1,r=34+Math.random()*16;
+    const t=new THREE.Mesh(new THREE.ConeGeometry(2.2+Math.random(),2.6+Math.random(),4),M(cols[i%4],{roughness:1}));
+    t.position.set(Math.cos(a)*r*.9,1.3,Math.sin(a)*r*1.15);t.rotation.y=Math.random()*3;t.castShadow=true;scene.add(t);
+  }
+})();
+
+/* stripe texture (blue / purple / scarlet / linen) */
+function stripeTex(rep){
+  const c=document.createElement('canvas');c.width=256;c.height=8;const x=c.getContext('2d');
+  const cols=['#2b4c9c','#6b3d8c','#b2312b','#efe7d4'];
+  for(let i=0;i<4;i++){x.fillStyle=cols[i];x.fillRect(i*64,0,64,8);}
+  const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.repeat.set(rep||1,1);t.encoding=THREE.sRGBEncoding;return t;
+}
+
+/* floors by section */
+const floorMat={
+  court:M(0xa38c62,{roughness:.95,emissive:0x000000}),
+  holy:M(0x7b5f86,{roughness:.8}),
+  holies:M(0x7d6030,{metalness:.2,roughness:.7})
+};
+(function(){
+  const a=add(scene,B(18,.1,34),floorMat.court,0,.05,0,{cast:false});
+  const b=add(scene,B(5,.06,10),floorMat.holy,0,.13,-5,{cast:false});
+  const c=add(scene,B(5,.06,5),floorMat.holies,0,.13,-12.5,{cast:false});
+  items.court={meshes:[a]};items.holy={meshes:[b]};items.holies={meshes:[c]};
+})();
+
+/* fence */
+(function(){
+  const g=new THREE.Group();
+  const linen=M(0xf2ead6,{roughness:.9,transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false});
+  const post=M(0xcdd0dc,{metalness:.6,roughness:.35});
+  const H=2.4;
+  const P=(x,z)=>{add(g,C(.08,.08,H,10),post,x,H/2,z);add(g,S(.12),post,x,H+.05,z);};
+  for(let z=-17;z<=17;z+=2){P(-9,z);P(9,z);}
+  for(let x=-7;x<=7;x+=2){ if(Math.abs(x)<2.1&&true){ if(Math.abs(x)<2) continue; } P(x,-17);P(x,17);}
+  add(g,B(.04,2,34),linen,-9,1.3,0,{cast:false});add(g,B(.04,2,34),linen,9,1.3,0,{cast:false});
+  add(g,B(18,2,.04),linen,0,1.3,-17,{cast:false});
+  add(g,B(7,2,.04),linen,-5.5,1.3,17,{cast:false});add(g,B(7,2,.04),linen,5.5,1.3,17,{cast:false});
+  reg('fence',g);
+})();
+
+/* gate */
+(function(){
+  const g=new THREE.Group();const z=17;
+  const st=stripeTex(2);
+  add(g,C(.12,.12,2.8,12),gold(),-2,1.4,z);add(g,C(.12,.12,2.8,12),gold(),2,1.4,z);
+  add(g,B(4.3,.55,.1),M(0xffffff,{map:st,roughness:.8}),0,2.55,z);
+  add(g,B(.9,2.2,.14),M(0xffffff,{map:stripeTex(1),roughness:.8}),-1.55,1.1,z);
+  add(g,B(.9,2.2,.14),M(0xffffff,{map:stripeTex(1),roughness:.8}),1.55,1.1,z);
+  reg('gate',g);
+})();
+
+/* altar of burnt offering */
+let altarFlame;
+(function(){
+  const g=new THREE.Group();const x=0,z=9;
+  add(g,B(2.1,1.2,2.1),bronze(),x,.7,z);
+  add(g,B(2.3,.1,2.3),bronze(),x,1.35,z);
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>add(g,B(.18,.4,.18),bronze(),x+a*1.05,1.55,z+b*1.05));
+  add(g,B(1.7,.05,1.7),M(0x1d1410,{roughness:.9}),x,1.42,z);
+  altarFlame=add(g,new THREE.ConeGeometry(.5,1.1,10),M(0xff8a2a,{emissive:0xff5a10,emissiveIntensity:1.8,transparent:true,opacity:.92}),x,2.05,z,{cast:false});
+  add(g,new THREE.ConeGeometry(.28,.8,10),M(0xffd36a,{emissive:0xffb020,emissiveIntensity:2}),x,1.95,z,{cast:false});
+  reg('altar',g);
+})();
+
+/* bronze laver */
+(function(){
+  const g=new THREE.Group();const z=4.5;
+  add(g,C(.35,.5,.8,16),bronze(),0,.5,z);
+  add(g,C(.95,.6,.45,28),bronze(),0,1.1,z);
+  add(g,C(.82,.82,.04,28),M(0x4a8fb8,{roughness:.1,metalness:.3,emissive:0x0a2a40,emissiveIntensity:.8}),0,1.3,z,{cast:false});
+  reg('laver',g);
+})();
+
+/* tabernacle shell */
+const shell={wall:null,roof:null,front:null};
+const door={L:null,R:null,open:0,target:0};
+(function(){
+  const wall=M(0xdcaa3e,{metalness:.4,roughness:.5,transparent:true,opacity:.2,side:THREE.DoubleSide,depthWrite:false});
+  const roof=M(0xd9cdb0,{roughness:.9,transparent:true,opacity:.1,side:THREE.DoubleSide,depthWrite:false});
+  const front=M(0xffffff,{map:stripeTex(3),roughness:.85,transparent:true,opacity:.38,side:THREE.DoubleSide,depthWrite:false});
+  shell.wall=wall;shell.roof=roof;shell.front=front;
+  const g=new THREE.Group();
+  for(let i=0;i<15;i++){const z=-.5-i;
+    add(g,B(.1,3,.94),wall,-2.5,1.6,z,{cast:false});add(g,B(.1,3,.94),wall,2.5,1.6,z,{cast:false});}
+  for(let i=0;i<5;i++)add(g,B(.94,3,.1),wall,-2+i,1.6,-15,{cast:false});
+  const frame=gold();
+  [-2.5,2.5].forEach(x=>{add(g,B(.14,.12,15.2),frame,x,3.12,-7.5);add(g,B(.14,.12,15.2),frame,x,.14,-7.5);});
+  add(g,B(5.2,.12,.14),frame,0,3.12,-15);
+  add(g,B(2.8,.07,15.5),roof,-1.35,3.3,-7.5,{rz:.16,cast:false});
+  add(g,B(2.8,.07,15.5),roof,1.35,3.3,-7.5,{rz:-.16,cast:false});
+  [-2.5,-1.4,1.4,2.5].forEach(x=>add(g,C(.1,.1,3.1,10),frame,x,1.6,0));
+  const dL=new THREE.Group(),dR=new THREE.Group();dL.position.set(-2.5,0,.02);dR.position.set(2.5,0,.02);
+  add(dL,B(2.5,3,.05),front,1.25,1.6,0,{cast:false});add(dR,B(2.5,3,.05),front,-1.25,1.6,0,{cast:false});
+  g.add(dL);g.add(dR);door.L=dL;door.R=dR;
+  scene.add(g);
+})();
+
+/* lampstand */
+const lampFlames=[];
+(function(){
+  const g=new THREE.Group();const x0=-1.5,z0=-5,y0=.13;
+  const G=gold();
+  add(g,C(.5,.65,.16,20),G,x0,y0+.08,z0);
+  add(g,C(.06,.06,1.9,12),G,x0,y0+.95,z0);
+  const flame=()=>M(0xffc060,{emissive:0xffa020,emissiveIntensity:2.2,transparent:true,opacity:.95});
+  const lamp=(x)=>{add(g,C(.1,.06,.12,12),G,x,y0+1.5+.06,z0);const f=add(g,S(.07),flame(),x,y0+1.78,z0,{cast:false});f.scale.y=1.7;lampFlames.push(f);};
+  add(g,S(.09),G,x0,y0+1.9,z0);lamp(x0);
+  [1,2,3].forEach(i=>{
+    const r=i*.22;
+    [-1,1].forEach(s=>{
+      const arc=add(g,new THREE.TorusGeometry(r,.035,8,28,Math.PI),G,x0+s*r,y0+.85,z0);
+      const ex=x0+s*2*r;
+      add(g,C(.035,.035,.65,8),G,ex,y0+.85+.32,z0);
+      lamp(ex);
+    });
+  });
+  reg('lamp',g);
+})();
+
+/* table of showbread */
+(function(){
+  const g=new THREE.Group();const x0=1.6,z0=-5;
+  const G=gold(),wood=M(0x8a5a2c,{roughness:.7});
+  add(g,B(1.7,.1,.95),wood,x0,.95,z0);
+  add(g,B(1.8,.05,1.05),G,x0,1.02,z0);
+  [[-.75,-.4],[.75,-.4],[-.75,.4],[.75,.4]].forEach(([a,b])=>add(g,B(.1,.85,.1),wood,x0+a,.55,z0+b));
+  const bread=M(0xd9a05a,{roughness:.85});
+  for(let s=0;s<2;s++)for(let i=0;i<6;i++)
+    add(g,B(.5,.09,.32),bread,x0+(s?.4:-.4),1.1+i*.1,z0,{ry:(i%2)*.15});
+  reg('table',g);
+})();
+
+/* incense altar + smoke */
+const smoke=[];
+(function(){
+  const g=new THREE.Group();const z0=-8.7;const G=gold();
+  add(g,B(.85,1.35,.85),G,0,.8,z0);
+  add(g,B(1,.08,1),G,0,1.52,z0);
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>add(g,B(.1,.22,.1),G,a*.45,1.68,z0+b*.45));
+  add(g,S(.12),M(0xff7a30,{emissive:0xff4a10,emissiveIntensity:2}),0,1.62,z0,{cast:false});
+  for(let i=0;i<7;i++){
+    const m=add(g,S(.16),M(0xe9e2f0,{transparent:true,opacity:.3,roughness:1,depthWrite:false}),0,1.8,z0,{cast:false});
+    m.userData.ph=i/7;smoke.push(m);
+  }
+  reg('incense',g);
+})();
+
+/* veil (two halves that slide open) */
+const veil={L:null,R:null,open:0,target:0};
+(function(){
+  const g=new THREE.Group();
+  const vm=()=>M(0xffffff,{map:stripeTex(3),roughness:.85,transparent:true,opacity:.72,side:THREE.DoubleSide,depthWrite:false});
+  const L=new THREE.Group(),R=new THREE.Group();
+  L.position.set(-2.5,0,-10);R.position.set(2.5,0,-10);
+  add(L,B(2.5,3.2,.06),vm(),1.25,1.75,0,{cast:false});
+  add(R,B(2.5,3.2,.06),vm(),-1.25,1.75,0,{cast:false});
+  g.add(L);g.add(R);
+  add(g,B(5.1,.1,.1),gold(),0,3.4,-10);
+  veil.L=L;veil.R=R;reg('veil',g);
+})();
+
+/* ark of the covenant: glass-like gold box, contents inside, lid hinged at the back */
+const ark={lid:null,open:0,target:0};
+const contents={};
+(function(){
+  const g=new THREE.Group();const z0=-12.5;
+  const glass=(o)=>M(0xdcaa3e,{metalness:.5,roughness:.3,emissive:0x0e0900,emissiveIntensity:1,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide});
+  const G=gold();
+  add(g,B(1.3,.75,.78),glass(.16),0,.53,z0,{cast:false});
+  [-.65,.65].forEach(x=>[-.39,.39].forEach(z=>add(g,B(.07,.78,.07),G,x,.53,z0+z)));
+  add(g,B(1.3,.06,.78),G,0,.17,z0);
+  [-.5,.5].forEach(zz=>add(g,C(.04,.04,2,8),G,0,.45,z0+zz*.8,{rz:Math.PI/2}));
+  const lid=new THREE.Group();lid.position.set(0,.93,z0-.4);
+  add(lid,B(1.4,.07,.9),glass(.26),0,0,.4,{cast:false});
+  [-1,1].forEach(s=>{
+    const cx=s*.42;
+    add(lid,B(.14,.38,.14),G,cx,.25,.4);
+    add(lid,S(.1),G,cx,.5,.4);
+    add(lid,B(.5,.02,.2),G,cx-s*.2,.4,.4,{rz:-s*.5});
+  });
+  g.add(lid);ark.lid=lid;
+  reg('ark',g);
+  const glow=new THREE.Mesh(new THREE.CylinderGeometry(1.1,.5,2.6,28,1,true),new THREE.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:.02,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+  glow.position.set(0,2.2,z0);scene.add(glow);
+
+  function content(key,x,rx,sc,sc2,build){
+    const c=new THREE.Group();build(c);
+    c.position.set(x,.55,z0);c.rotation.x=rx;c.scale.setScalar(sc);
+    reg(key,c);contents[key]={g:c,raise:0,target:0,rx:rx,sc:sc,sc2:sc2};
+  }
+  content('tablets',-.4,0,.62,1.35,c=>{
+    const st=M(0x7f796d,{roughness:.9,metalness:0});
+    [-.18,.18].forEach(x=>{
+      add(c,B(.34,.52,.07),st,x,0,0);add(c,S(.17),st,x,.26,0).scale.set(1,1,.4);
+      for(let i=0;i<4;i++)add(c,B(.2,.015,.075),M(0x15130f),x,-.16+i*.1,0,{cast:false});
+    });
+  });
+  content('manna',0,0,.8,1.6,c=>{
+    const G2=M(0x8c6118,{metalness:.5,roughness:.5});
+    add(c,C(.26,.2,.3,20),G2,0,-.05,0);add(c,C(.3,.3,.05,20),G2,0,.12,0);
+    add(c,S(.09),M(0xcdb878,{roughness:.9}),0,.2,0,{cast:false});
+  });
+  content('rod',.4,1.45,.62,1.3,c=>{
+    add(c,C(.03,.04,.95,8),M(0x3e220e,{roughness:.9}),0,0,0);
+    [[.06,.38],[0,.46],[.1,.28],[-.05,.32]].forEach(([dx,dy])=>add(c,S(.065),M(0xe9a0b6,{roughness:.8,emissive:0x2a0e18,emissiveIntensity:.5}),dx,dy,0,{cast:false}));
+    add(c,new THREE.ConeGeometry(.05,.16,6),M(0x2f6a28),.1,.12,0,{rz:-1,cast:false});
+  });
+})();
+
+/* glorious cloud */
+let cloud;
+(function(){
+  const g=new THREE.Group();
+  const cm=()=>M(0xf7f1e4,{roughness:1,emissive:0x75623a,emissiveIntensity:.9,transparent:true,opacity:.88});
+  [[0,0,0,2.6],[2.6,-.3,.4,2.0],[-2.7,-.2,-.3,2.1],[1.2,.9,-.6,1.9],[-1.3,1,.5,1.7],[4.4,-.6,0,1.3],[-4.5,-.5,.2,1.4],[0,.2,2.2,1.6],[0,.1,-2.4,1.7]]
+    .forEach(([x,y,z,r])=>add(g,new THREE.SphereGeometry(r,18,14),cm(),x,y,z,{cast:false,recv:false}));
+  g.position.set(0,7.6,-6);g.scale.y=.6;
+  cloud=g;reg('cloud',g);
+  plight(0xffd990,2.4,26,0,6,-6);
+})();
+
+/* ---------- camera rig ---------- */
+const cam={t:new THREE.Vector3(0,1,0),r:48,th:.7,ph:.98};
+const goal={t:new THREE.Vector3(0,1,0),r:48,th:.7,ph:.98};
+const OVERVIEW={t:[0,1,0],r:48,th:.7,ph:.98};
+const wrap=a=>{while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;return a;};
+function flyTo(f){
+  goal.t.set(f.t[0],f.t[1],f.t[2]);goal.r=f.r;goal.ph=f.ph;
+  goal.th=cam.th+wrap(f.th-cam.th);
+  auto=false;syncAuto();
+}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function placeCamera(){
+  camera.position.set(
+    cam.t.x+cam.r*Math.sin(cam.ph)*Math.sin(cam.th),
+    cam.t.y+cam.r*Math.cos(cam.ph),
+    cam.t.z+cam.r*Math.sin(cam.ph)*Math.cos(cam.th));
+  camera.lookAt(cam.t);
+}
+
+/* ---------- input ---------- */
+let auto=true,dragging=false,moved=0,downX=0,downY=0,lastX=0,lastY=0;
+const ptrs=new Map();let pinch0=0,r0=0;
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+function pickAt(cx,cy){
+  const r=cv.getBoundingClientRect();
+  mouse.set(((cx-r.left)/r.width)*2-1,-((cy-r.top)/r.height)*2+1);
+  ray.setFromCamera(mouse,camera);
+  const h=ray.intersectObjects(pick,false);
+  return h.length?h[0].object.userData.key:null;
+}
+cv.addEventListener('pointerdown',e=>{
+  cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===1){dragging=true;moved=0;downX=lastX=e.clientX;downY=lastY=e.clientY;}
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);r0=goal.r;}
+  hideTip();
+});
+cv.addEventListener('pointermove',e=>{
+  const p=ptrs.get(e.pointerId);
+  if(p){p.x=e.clientX;p.y=e.clientY;}
+  if(ptrs.size===2){
+    const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(pinch0>0)goal.r=clamp(r0*pinch0/d,3,90);moved=99;return;
+  }
+  if(dragging&&ptrs.size===1){
+    const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;
+    moved+=Math.abs(dx)+Math.abs(dy);
+    if(moved>5){goal.th-=dx*.0065;goal.ph=clamp(goal.ph-dy*.006,.06,1.54);auto=false;syncAuto();setHover(null);}
+    return;
+  }
+  if(e.pointerType==='mouse'){
+    const k=pickAt(e.clientX,e.clientY);setHover(k,e.clientX,e.clientY);
+  }
+});
+function up(e){
+  const had=ptrs.has(e.pointerId);ptrs.delete(e.pointerId);
+  if(ptrs.size<2)pinch0=0;
+  if(!had)return;
+  if(ptrs.size===0){
+    dragging=false;
+    if(moved<=5){const k=pickAt(e.clientX,e.clientY);if(k)select(k);}
+  }
+}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointerleave',()=>{if(!dragging)setHover(null);});
+cv.addEventListener('wheel',e=>{e.preventDefault();goal.r=clamp(goal.r*Math.exp(e.deltaY*.0012),3,90);},{passive:false});
+cv.addEventListener('keydown',e=>{
+  const k=e.key;
+  if(k==='ArrowLeft'){goal.th+=.15;auto=false;syncAuto();}
+  else if(k==='ArrowRight'){goal.th-=.15;auto=false;syncAuto();}
+  else if(k==='ArrowUp'){goal.ph=clamp(goal.ph-.1,.06,1.54);}
+  else if(k==='ArrowDown'){goal.ph=clamp(goal.ph+.1,.06,1.54);}
+  else if(k==='+'||k==='='){goal.r=clamp(goal.r*.88,3,90);}
+  else if(k==='-'){goal.r=clamp(goal.r/.88,3,90);}
+  else return;
+  e.preventDefault();
+});
+
+/* ---------- highlight / hover / select ---------- */
+let hoverKey=null,selKey=null;
+function applyHL(k){
+  const it=items[k];if(!it)return;
+  const on=(k===hoverKey||k===selKey);
+  it.meshes.forEach(m=>{
+    const mt=m.material;if(!mt||!mt.emissive)return;
+    if(!m.userData.b)m.userData.b={c:mt.emissive.getHex(),i:mt.emissiveIntensity};
+    if(on){mt.emissive.setHex(0xb8801c);mt.emissiveIntensity=1.15;}
+    else{mt.emissive.setHex(m.userData.b.c);mt.emissiveIntensity=m.userData.b.i;}
+  });
+}
+function setHover(k,x,y,anchor){
+  if(hoverKey!==k){const o=hoverKey;hoverKey=k;if(o)applyHL(o);if(k)applyHL(k);}
+  cv.style.cursor=k?'pointer':'';
+  if(k)showTip(k,x,y,anchor);else hideTip();
+}
+const data=k=>ITEMS[k]||SECS[k];
+function showTip(k,x,y,anchor){
+  const d=data(k);if(!d)return;
+  tip.innerHTML=`<div class="t">${icon(d.ic)}<span>${d.n}</span></div><dl><div><dt>الاستخدام</dt><dd>${d.use}</dd></div><div><dt>الرمز</dt><dd>${d.sym}</dd></div></dl>`;
+  tip.classList.add('show');
+  let px=x,py=y;
+  if(anchor){const r=anchor.getBoundingClientRect();px=r.left+r.width/2;py=r.top;}
+  const w=tip.offsetWidth,h=tip.offsetHeight;
+  let left=px-w/2,top=anchor?py-h-4:py+20;
+  if(!anchor&&top+h>innerHeight-8)top=py-h-16;
+  left=clamp(left,8,innerWidth-w-8);top=clamp(top,8,innerHeight-h-8);
+  tip.style.left=left+'px';tip.style.top=top+'px';
+}
+function hideTip(){tip.classList.remove('show');}
+
+let tourIdx=-1;
+const CONT=['tablets','manna','rod'];
+const DOOR_WP={t:[0,1.5,-1],r:6,th:.25,ph:1.38};
+let tRise=0,tBack=0,tVeil=0,tGo=0,curSec=null;
+function resetAnim(){
+  clearTimeout(tRise);clearTimeout(tBack);clearTimeout(tVeil);clearTimeout(tGo);
+  for(const key in contents)contents[key].target=0;
+  ark.target=0;veil.target=0;door.target=0;curSec=null;
+}
+function select(k,tour){
+  const o=selKey;selKey=k;if(o)applyHL(o);applyHL(k);
+  hideTip();stopSpeech();
+  tourIdx=TOUR.indexOf(k);
+  clearTimeout(tRise);clearTimeout(tBack);clearTimeout(tVeil);clearTimeout(tGo);
+  for(const key in contents)contents[key].target=0;
+  const dest=SECS[k]?k:ITEMS[k].s;
+  const inHolies=dest==='holies';
+  const inside=dest==='holy'||inHolies;
+  const needDoor=inside&&curSec!=='holy'&&curSec!=='holies';
+  enterMsg=tour?(PRE[k]||''):((!SECS[k]&&dest!==curSec&&ENTER[dest])?ENTER[dest]:'');
+  curSec=dest;
+  door.target=inside?1:0;
+  ark.target=(k==='ark'||CONT.includes(k))?1:0;
+  if(!inHolies)veil.target=0;
+  syncUI();
+  const f=(SECS[k]||ITEMS[k]).f;
+  if(needDoor){flyTo(DOOR_WP);tGo=setTimeout(()=>{if(selKey===k)flyTo(f);},1700);}
+  else flyTo(f);
+  const delay=needDoor?1700:0;
+  if(inHolies)tVeil=setTimeout(()=>{if(selKey===k)veil.target=1;},delay+(k==='veil'?900:500));
+  if(CONT.includes(k)){
+    card.hidden=true;
+    tRise=setTimeout(()=>{if(selKey===k)contents[k].target=1;},delay+700);
+    tBack=setTimeout(()=>{if(contents[k])contents[k].target=0;},delay+9000);
+    setTimeout(()=>{if(selKey===k)renderCard(k);},delay+1900);
+  }else renderCard(k);
+}
+function clearSel(){
+  const o=selKey;selKey=null;if(o)applyHL(o);tourIdx=-1;syncUI();
+}
+
+/* ---------- voice ---------- */
+const synth=('speechSynthesis' in window)?window.speechSynthesis:null;
+let voiceOn=true,voice=null,curText='';
+function pickVoice(){
+  if(!synth)return;
+  const vs=synth.getVoices().filter(v=>/^ar/i.test(v.lang));
+  if(!vs.length){voice=null;return;}
+  const pref=/(natural|neural|online|salma|hoda|laila|zariyah|noura|google|female|سلمى|هدى|ليلى)/i;
+  const eg=vs.filter(v=>/EG/i.test(v.lang));
+  voice=vs.find(v=>pref.test(v.name)&&/EG/i.test(v.lang))||vs.find(v=>pref.test(v.name))||eg[0]||vs[0];
+}
+if(synth){pickVoice();synth.onvoiceschanged=pickVoice;}
+function stopSpeech(){try{synth&&synth.cancel();}catch(e){}}
+function speak(text){
+  curText=text;
+  if(!synth||!voiceOn||!text)return;
+  stopSpeech();
+  /* split into sentences so long texts do not get cut off */
+  const parts=text.split(/(?<=[.؟!])\s+/).filter(Boolean);
+  parts.forEach(t=>{
+    const u=new SpeechSynthesisUtterance(t);
+    u.lang=(voice&&voice.lang)||'ar-EG';if(voice)u.voice=voice;
+    u.rate=.86;u.pitch=1.08;u.volume=1;
+    synth.speak(u);
+  });
+}
+/* spoken text: standard Arabic, written for students */
+const SP={
+ gate:'باب خيمة الاجتماع. هو المدخل الذي كان يدخل منه الشعب إلى الدار الخارجية، وهو الطريق إلى المكان المقدس الذي أحب الله أن يلتقي فيه بشعبه.',
+ fence:'السور الخارجي. يحيط بالدار الخارجية، ويحدد المكان المقدس وسط خيام بني إسرائيل. ورمزه: حدود المكان المقدس.',
+ altar:'مذبح المحرقة. كان يُقدَّم عليه الذبائح، وهو يرمز إلى صليب السيد المسيح.',
+ laver:'مرحضة النحاس. يغتسل فيها الكهنة، وهي ترمز إلى المعمودية.',
+ lamp:'المنارة الذهبية. تنير الخيمة، وترمز إلى السيد المسيح، نور العالم.',
+ table:'مائدة خبز الوجوه. يوضع عليها اثنا عشر رغيفًا، وهي ترمز إلى التناول.',
+ incense:'مذبح البخور. يُرفع عليه البخور، وهو يرمز إلى الصلاة.',
+ veil:'الحجاب. ستارة جميلة مصنوعة من القماش، تفصل بين القدس وقدس الأقداس. ولا يعبره إلا رئيس الكهنة، مرة واحدة كل عام.',
+ ark:'تابوت العهد. صندوق من الخشب مطلي بالذهب من الداخل، وهو علامة على أن الله حاضر وسط شعبه. وُضع بداخله لوحا الشريعة، وقسط المن، وعصا هارون. اضغط على أي منها لتراه.',
+ tablets:'لوحا الشريعة. هما الوصايا العشر، وقد وُضعا داخل التابوت، وهما يشيران إلى أقنوم الكلمة، السيد المسيح.',
+ manna:'قسط المن. تذكرة بإشباع الله لشعبه في البرية بالمن، وهو يرمز إلى التناول.',
+ rod:'عصا هارون. هي العصا التي أزهرت، وقد وُضعت داخل التابوت، وترمز إلى السيد المسيح، الذي أخذ جسدًا من العذراء مريم.',
+ cloud:'السحابة المجيدة. ظهرت من السماء وغطت الخيمة، علامةً على أن الله يسكن بينهم. وكلما تحركت السحابة فكَّ الشعب الخيمة وتبعها، مدة أربعين عامًا، حتى وصلوا إلى أرض كنعان. وصارت خيمة الاجتماع صورةً للسماء على الأرض، ورمزًا لكنيسة العهد الجديد.',
+ court:'الدار الخارجية. هي القسم الأول من الخيمة، وفيها يدخل كل الشعب والكهنة ورؤساء الكهنة. وتحتوي على: الباب، والسور، ومذبح المحرقة، ومرحضة النحاس.',
+ holy:'القدس. هو القسم الثاني من الخيمة، وفيه يدخل الكهنة ورؤساء الكهنة فقط. ويحتوي على: المنارة الذهبية، ومذبح البخور، ومائدة خبز الوجوه.',
+ holies:'قدس الأقداس. هو القسم الثالث، وأقدس مكان في الخيمة، ويدخل فيه رؤساء الكهنة فقط، مرة واحدة كل عام، في عيد الكفارة، رمزًا ليوم الجمعة العظيمة، الذي مات فيه السيد المسيح لفدائنا. ويحتوي على: الحجاب، وتابوت العهد وما بداخله.'
+};
+/* guided journey: spoken lead-ins at the start of each stretch */
+const PRE={
+ gate:'سنقوم الآن برحلة داخل خيمة الاجتماع. البداية من عند باب الخيمة. ',
+ altar:'ندخل لنجد الدار الخارجية، وفيها يدخل كل الشعب والكهنة ورؤساء الكهنة، وهي تحتوي على: ',
+ lamp:'نجد بعد ذلك القدس، وفيه يدخل الكهنة ورؤساء الكهنة فقط. ومحتوياته: ',
+ veil:'وهنا قدس الأقداس، ويدخل فيه رؤساء الكهنة فقط، مرة واحدة كل عام. ومحتوياته: '
+};
+/* free exploration: short lead-in when entering a section */
+const ENTER={
+ court:'الدار الخارجية، يدخلها كل الشعب والكهنة ورؤساء الكهنة. ',
+ holy:'القدس، يدخله الكهنة ورؤساء الكهنة فقط. ',
+ holies:'قدس الأقداس، يدخله رؤساء الكهنة فقط، مرة واحدة كل عام. '
+};
+let enterMsg='';
+function textOf(k){return (SP[k]||'');}
+const INTRO_TEXT='خيمة الاجتماع. أحب الله أن يسكن وسط شعبه، فأمر موسى ببناء مسكن مقدس يلتقي فيه معهم. وكانت الخيمة مثل بيت كبير من القماش، يمكن فكه وتركيبه ليتنقلوا بها بسهولة. وشارك كل الشعب بالذهب والفضة والأقمشة، واختار الله بصلئيل وملأه بالروح القدس ليقود البناء. وقُسِّمت الخيمة إلى ثلاثة أقسام: الدار الخارجية، والقدس، وقدس الأقداس.';
+let unlocked=false;
+cv.addEventListener('pointerdown',()=>{
+  if(unlocked||!synth)return;unlocked=true;
+  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u);}catch(e){}
+},{once:false});
+
+/* ---------- UI ---------- */
+let cardMin=false;
+function renderCard(k){
+  card.classList.toggle('min',cardMin);
+  const d=data(k);
+  if(!d){card.innerHTML='';return;}
+  const isSec=!!SECS[k];
+  const secTag=isSec?d.num:`ينتمي إلى: <a href="#" data-go="${d.s}" class="chipl" style="color:inherit;text-decoration:underline">${SECNAME[d.s]}</a>`;
+  let extra='';
+  if(isSec){
+    extra=`<div class="row"><div class="lab">ما بداخله (اضغط لتزوره)</div><div class="chips">${d.has.map(h=>`<button class="chip" data-go="${h}">${ITEMS[h].n}</button>`).join('')}</div></div>`;
+  }else{
+    extra=`<div class="row"><div class="lab">في الخيمة</div><div class="val">${d.more}</div></div>`;
+    if(d.has)extra+=`<div class="row"><div class="lab">بداخله</div><div class="chips">${d.has.map(h=>`<button class="chip" data-go="${h}">${ITEMS[h].n}</button>`).join('')}</div></div>`;
+  }
+  card.innerHTML=`<button class="close" data-act="close" aria-label="إغلاق">×</button><button class="say" data-act="say">استمع</button><button class="fold" data-act="fold">${cardMin?'توسيع':'تصغير'}</button>
+   <div class="sec">${secTag}</div>
+   <h2><span class="ico">${icon(d.ic)}</span><span>${d.n}</span></h2>
+   <div class="row"><div class="lab">الاستخدام</div><div class="val">${d.use}</div></div>
+   <div class="row sym"><div class="lab">الرمز</div><div class="val">${d.sym}</div></div>
+   ${extra}`;
+  card.hidden=false;card.scrollTop=0;
+  speak(enterMsg+textOf(k));enterMsg='';
+}
+function renderIntro(){
+  card.classList.toggle('min',cardMin);
+  card.innerHTML=`<div class="intro">
+   <div class="sec">الدرس الثالث · الكنيسة في العهد القديم</div>
+   <h2><span class="ico">${icon('presence')}</span><span>خيمة الاجتماع</span></h2>
+   <p>أحب الله أن يسكن وسط شعبه، فأمر موسى ببناء مسكن مقدس يلتقي فيه معهم. كانت الخيمة مثل بيت كبير من القماش، يمكن فكه وتركيبه ليتنقلوا بها بسهولة.</p>
+   <p>شارك كل الشعب بالذهب والفضة والأقمشة، واختار الله بصلئيل وملأه بالروح القدس ليقود البناء. وقُسِّمت الخيمة إلى ثلاثة أقسام: الدار الخارجية، القدس، وقدس الأقداس.</p>
+   <ul class="goals"><li>تعرف سبب بناء الخيمة</li><li>اشرح أقسامها ومحتوياتها</li><li>اربط بينها وبين السيد المسيح</li></ul>
+   <button class="go" data-act="start">ابدأ الرحلة من الباب</button></div>`;
+  card.insertAdjacentHTML('afterbegin','<button class="say" data-act="sayintro" style="left:8px">استمع</button><button class="fold" data-act="fold" style="left:72px">'+(cardMin?'توسيع':'تصغير')+'</button>');
+  card.hidden=false;curText=INTRO_TEXT;
+}
+function syncUI(){
+  document.querySelectorAll('.seg').forEach(b=>b.classList.toggle('on',b.dataset.sec===selKey||(!!selKey&&ITEMS[selKey]&&ITEMS[selKey].s===b.dataset.sec&&false)));
+  pinEls.forEach(p=>p.el.classList.toggle('on',p.key===selKey));
+  const prog=$('#prog'),prev=$('#bPrev'),next=$('#bNext');
+  if(tourIdx>=0){
+    prog.textContent=`المحطة ${tourIdx+1} من ${TOUR.length}`;
+    prev.disabled=false;
+    next.textContent=tourIdx===TOUR.length-1?'العودة للمشهد العام':'التالي';
+  }else{
+    prog.textContent='استكشاف حر';prev.disabled=true;next.textContent='ابدأ الرحلة';
+  }
+}
+function home(){
+  stopSpeech();resetAnim();clearSel();flyTo(OVERVIEW);renderIntro();hideTip();
+}
+card.addEventListener('click',e=>{
+  const a=e.target.closest('[data-go],[data-act]');if(!a)return;
+  e.preventDefault();
+  if(a.dataset.go)select(a.dataset.go);
+  else if(a.dataset.act==='close')home();
+  else if(a.dataset.act==='fold'){cardMin=!cardMin;card.classList.toggle('min',cardMin);a.textContent=cardMin?'توسيع':'تصغير';}
+  else if(a.dataset.act==='say'||a.dataset.act==='sayintro'){const t=curText;speak(t);}
+  else if(a.dataset.act==='start')select(TOUR[0],true);
+});
+document.querySelectorAll('.seg').forEach(b=>b.addEventListener('click',()=>select(b.dataset.sec)));
+$('#bNext').addEventListener('click',()=>{
+  if(tourIdx<0)select(TOUR[0],true);
+  else if(tourIdx>=TOUR.length-1)home();
+  else select(TOUR[tourIdx+1],true);
+});
+$('#bPrev').addEventListener('click',()=>{if(tourIdx>0)select(TOUR[tourIdx-1],true);else if(tourIdx===0)home();});
+$('#bReset').addEventListener('click',home);
+function syncAuto(){$('#bAuto').setAttribute('aria-pressed',String(auto));}
+$('#bAuto').addEventListener('click',()=>{auto=!auto;syncAuto();});
+$('#bVoice').addEventListener('click',()=>{
+  voiceOn=!voiceOn;$('#bVoice').setAttribute('aria-pressed',String(voiceOn));
+  $('#bVoice').textContent=voiceOn?'الصوت: يعمل':'الصوت: متوقف';
+  if(!voiceOn)stopSpeech();else if(curText)speak(curText);
+});
+if(!synth)$('#bVoice').hidden=true;
+let solid=false;
+$('#bCover').addEventListener('click',()=>{
+  solid=!solid;$('#bCover').setAttribute('aria-pressed',String(solid));
+  $('#bCover').textContent=solid?'إخفاء الغطاء':'إظهار الغطاء';
+});
+
+/* pins */
+const pinEls=[];
+function mkPin(k,pos,isSec){
+  const b=document.createElement('button');
+  b.className=isSec?'seclabel':'pin';
+  const d=data(k);
+  b.setAttribute('aria-label',d.n);
+  if(isSec)b.textContent=d.n;else b.innerHTML='<i></i>';
+  b.addEventListener('click',e=>{e.stopPropagation();select(k);});
+  b.addEventListener('mouseenter',()=>setHover(k,0,0,b));
+  b.addEventListener('mouseleave',()=>setHover(null));
+  b.addEventListener('focus',()=>setHover(k,0,0,b));
+  b.addEventListener('blur',()=>setHover(null));
+  pinsEl.appendChild(b);
+  pinEls.push({key:k,el:b,pos:new THREE.Vector3(pos[0],pos[1],pos[2]),sec:isSec});
+}
+Object.keys(SECS).forEach(k=>mkPin(k,SECS[k].pin,true));
+Object.keys(ITEMS).forEach(k=>mkPin(k,ITEMS[k].pin,false));
+pinEls.forEach(p=>{if(contents[p.key])p.obj=contents[p.key];});
+
+const pv=new THREE.Vector3();
+let W=1,H=1;
+function updatePins(){
+  pinEls.forEach(p=>{
+    pv.copy(p.pos);
+    if(p.obj){
+      if(cam.r>13&&!(selKey&&CONT.includes(selKey))){p.el.style.display='none';return;}
+      pv.set(p.obj.g.position.x,p.obj.g.position.y+.3+p.obj.raise*.55,p.obj.g.position.z);
+    }
+    if(p.key==='cloud'){pv.y+=Math.sin(clock*.5)*.2;}
+    pv.project(camera);
+    if(pv.z>1||pv.z<-1||Math.abs(pv.x)>1.15||Math.abs(pv.y)>1.15){p.el.style.display='none';return;}
+    p.el.style.display='';
+    p.el.style.transform=`translate(${(pv.x*.5+.5)*W}px,${(-pv.y*.5+.5)*H}px) translate(-50%,-50%)`;
+  });
+}
+
+/* ---------- loop ---------- */
+let clock=0,prev=performance.now(),vo=0;
+function resize(){
+  const r=app.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);
+  renderer.setSize(W,H,false);camera.aspect=W/H;camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(app);resize();
+
+function frame(now){
+  const dt=Math.min(.05,(now-prev)/1000);prev=now;clock+=dt;
+  if(auto&&!dragging)goal.th+=dt*.1;
+  const wantVO=(W>760&&!card.hidden&&!cardMin)?-150:0;
+  vo+=(wantVO-vo)*(reduce?1:.1);
+  if(Math.abs(vo)>.5)camera.setViewOffset(W,H,vo,0,W,H);else if(camera.view&&camera.view.enabled)camera.clearViewOffset();
+  const k=reduce?1:1-Math.exp(-dt*3.4);
+  cam.t.lerp(goal.t,k);cam.r+=(goal.r-cam.r)*k;cam.th+=(goal.th-cam.th)*k;cam.ph+=(goal.ph-cam.ph)*k;
+  placeCamera();
+
+  /* cover fade */
+  const cp=camera.position;
+  const inside=Math.abs(cp.x)<2.45&&cp.z<-.15&&cp.z>-14.9&&cp.y<3.0;
+  const tw=inside?.5:(solid?.95:.2),tr=inside?.6:(solid?.96:.1),tf=solid?.95:.38;
+  door.open+=(door.target-door.open)*(1-Math.exp(-dt*2.6));
+  const ds=1-.8*door.open;door.L.scale.x=ds;door.R.scale.x=ds;
+  shell.wall.opacity+=(tw-shell.wall.opacity)*.12;
+  shell.roof.opacity+=(tr-shell.roof.opacity)*.12;
+  shell.front.opacity+=(tf-shell.front.opacity)*.12;
+  shell.wall.depthWrite=shell.roof.depthWrite=shell.front.depthWrite=solid;
+
+  /* animations */
+  flick.forEach(f=>f.l.intensity=f.b*(.88+Math.random()*.24));
+  lHolies.intensity=.7+Math.sin(clock*1.6)*.05;
+  altarFlame.scale.set(1+Math.sin(clock*9)*.08,1+Math.sin(clock*11+1)*.14,1+Math.cos(clock*8)*.08);
+  lampFlames.forEach((f,i)=>{f.scale.y=1.7+Math.sin(clock*10+i)*.25;});
+  smoke.forEach(s=>{
+    const t=(clock*.18+s.userData.ph)%1;
+    s.position.y=1.8+t*2.4;s.position.x=Math.sin(t*6+s.userData.ph*9)*.22*t;
+    s.scale.setScalar(.5+t*1.8);s.material.opacity=.32*(1-t);
+  });
+  const ke=1-Math.exp(-dt*3.2);
+  for(const key in contents){
+    const c=contents[key];c.raise+=(c.target-c.raise)*ke;const r=c.raise;
+    c.g.position.y=.55+r*1.65+Math.sin(clock*1.6)*.04*r;
+    c.g.rotation.x=c.rx*(1-r);c.g.rotation.y=r*Math.sin(clock*.9)*.4;
+    c.g.scale.setScalar(c.sc+(c.sc2-c.sc)*r);
+  }
+  ark.open+=(ark.target-ark.open)*ke;ark.lid.rotation.x=-1.15*ark.open;
+  veil.open+=(veil.target-veil.open)*(1-Math.exp(-dt*2.6));
+  const vs=1-.8*veil.open;veil.L.scale.x=vs;veil.R.scale.x=vs;
+  cloud.position.x=Math.sin(clock*.12)*1.2;cloud.position.y=7.6+Math.sin(clock*.4)*.15;
+
+  renderer.render(scene,camera);
+  updatePins();
+  requestAnimationFrame(frame);
+}
+
+/* start */
+syncAuto();placeCamera();renderIntro();syncUI();
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>
